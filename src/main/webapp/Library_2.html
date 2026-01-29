@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A spiritual digital library for sacred texts.">
+    <meta name="author" content="DevOps Engineer">
+    
+    <title>Divya Jnana | Spiritual Library</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            --primary-color: #FF9933; /* Saffron */
+            --secondary-color: #D4AF37; /* Gold */
+            --bg-color: #FFF8E1; /* Cream/Ivory */
+            --card-bg: #FFFFFF;
+            --text-dark: #2C1810; /* Dark Brown */
+            --text-light: #5D4037;
+            --accent-overlay: rgba(255, 153, 51, 0.1);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-dark);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 248, 225, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary-color); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            background: linear-gradient(135deg, rgba(255,248,225,1) 0%, rgba(255,236,179,0.5) 100%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(var(--secondary-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s forwards 0.5s;
+        }
+
+        .hero p.quote {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--text-light);
+            max-width: 600px;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s forwards 0.8s;
+        }
+
+        .hero-btn {
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.2s;
+            border: 2px solid transparent;
+        }
+
+        .hero-btn:hover {
+            background: transparent;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 153, 51, 0.3);
+        }
+
+        /* --- SEARCH & FILTERS --- */
+        .controls {
+            padding: 3rem 5%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            background: white;
+            position: relative;
+            z-index: 10;
+            margin-top: -50px;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.03);
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(255, 153, 51, 0.2);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* --- LIBRARY GRID --- */
+        .library-section {
+            padding: 2rem 5% 5rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--secondary-color);
+            position: relative;
+            overflow: hidden;
+            opacity: 0; /* Hidden for scroll animation */
+            transform: translateY(50px);
+        }
+
+        .book-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        .book-card::before {
+            content: 'ॐ';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 10rem;
+            color: var(--accent-overlay);
+            opacity: 0.3;
+            font-family: 'Cinzel', serif;
+            transition: var(--transition);
+        }
+
+        .book-card:hover::before {
+            transform: rotate(20deg) scale(1.1);
+            opacity: 0.5;
+        }
+
+        .book-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .book-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-meta {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .book-desc {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            min-height: 60px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 10px 25px;
+            border: 1px solid var(--text-dark);
+            color: var(--text-dark);
+            border-radius: 5px;
+            font-weight: 600;
+            transition: var(--transition);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: var(--text-dark);
+            color: white;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #2C1810;
+            color: #EFEBE9;
+            text-align: center;
+            padding: 3rem 1rem;
+            margin-top: auto;
+        }
+
+        footer h2 { color: var(--secondary-color); margin-bottom: 1rem; }
+        footer p { opacity: 0.7; font-size: 0.9rem; }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; } /* Simplified for single page */
+            .controls { padding: 2rem 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span style="font-size: 1.8rem;">☸</span> DIVYA JNANA
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#library">Library</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <h1>Wisdom of the Ages</h1>
+        <p class="quote">"When meditation is mastered, the mind is unwavering like the flame of a lamp in a windless place." — Bhagavad Gita 6.19</p>
+        <a href="#library" class="hero-btn">Enter Library</a>
+    </section>
+
+    <section class="controls">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for scriptures, authors..." onkeyup="filterBooks()">
+        </div>
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all')">All</button>
+            <button class="filter-btn" onclick="filterCategory('Itihasa')">Itihasa</button>
+            <button class="filter-btn" onclick="filterCategory('Vedanta')">Vedanta</button>
+            <button class="filter-btn" onclick="filterCategory('Purana')">Purana</button>
+        </div>
+    </section>
+
+    <section id="library" class="library-section">
+        <div class="grid-container" id="bookGrid">
+            
+            <div class="book-card" data-category="Itihasa">
+                <span class="book-tag">Itihasa</span>
+                <h3>Bhagavad Gita</h3>
+                <div class="book-meta">
+                    <span>Vyasa / Krishna</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">The Song of God. A 700-verse Hindu scripture that is part of the epic Mahabharata, offering guidance on duty and devotion.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+            <div class="book-card" data-category="Purana">
+                <span class="book-tag">Maha Purana</span>
+                <h3>Srimad Bhagavatam</h3>
+                <div class="book-meta">
+                    <span>Vyasa Deva</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">Known as the Bhagavata Purana, it promotes bhakti (devotion) to Krishna, integrating themes from the Advaita philosophy.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+            <div class="book-card" data-category="Vedanta">
+                <span class="book-tag">Shruti</span>
+                <h3>The Upanishads</h3>
+                <div class="book-meta">
+                    <span>Various Rishis</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">Late Vedic Sanskrit texts that supply the basis of later Hindu philosophy, dealing with meditation and the nature of God.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+            <div class="book-card" data-category="Itihasa">
+                <span class="book-tag">Itihasa</span>
+                <h3>Ramayana</h3>
+                <div class="book-meta">
+                    <span>Valmiki</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">An ancient Indian epic which narrates the struggle of the divine prince Rama to rescue his wife Sita from the demon king Ravana.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+            <div class="book-card" data-category="Itihasa">
+                <span class="book-tag">Itihasa</span>
+                <h3>Mahabharata</h3>
+                <div class="book-meta">
+                    <span>Vyasa</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">The longest epic poem known and has been described as "the longest poem ever written". It contains the Bhagavad Gita.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+            <div class="book-card" data-category="Vedanta">
+                <span class="book-tag">Sutra</span>
+                <h3>Brahma Sutras</h3>
+                <div class="book-meta">
+                    <span>Badarayana</span>
+                    <span>Sanskrit</span>
+                </div>
+                <p class="book-desc">A Sanskrit text that systematizes and summarizes the philosophical and spiritual ideas in the Upanishads.</p>
+                <button class="action-btn">Read Now</button>
+            </div>
+
+        </div>
+    </section>
+
+    <footer id="about">
+        <h2>Satyam Shivam Sundaram</h2>
+        <p>Truth is God, God is Beautiful.</p>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: #888;">
+            &copy; 2024 Spiritual Library Project. Designed for DevOps Deployment.
+        </p>
+    </footer>
+
+    <script>
+        // --- 1. Scroll Animation Logic (Intersection Observer) ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
+
+            const cards = document.querySelectorAll(".book-card");
+            cards.forEach(card => observer.observe(card));
+        });
+
+        // --- 2. Filter Logic (Category Selection) ---
+        function filterCategory(category) {
+            // Active button state
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter elements
+            const cards = document.querySelectorAll('.book-card');
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                if (category === 'all' || cardCategory === category) {
+                    card.style.display = 'block';
+                    // Re-trigger animation for better UX
+                    setTimeout(() => card.classList.add('visible'), 50); 
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // --- 3. Search Logic (Title & Description) ---
+        function filterBooks() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.book-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                const desc = card.querySelector('.book-desc').innerText.toLowerCase();
+                const author = card.querySelector('.book-meta').innerText.toLowerCase();
+                
+                if (title.includes(input) || desc.includes(input) || author.includes(input)) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+    </script>
+</body>
+</html>
